@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>cafe</title>
+<style>
+  :root{
+    --bg: rgb(246,244,191);
+    --accent: rgb(238,237,145);
+    --dark: rgb(12,32,12);
+    --nav-height: 85px;
+    --gap: 1rem;
+    --max-width: 1200px;
+  }
+
+  /* Base */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    font-family: Arial, Helvetica, sans-serif;
+    color:#111;
+  }
+
+  /* NAVBAR */
+  .nav-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    width:100%;
+    height:var(--nav-height);
+    padding:0.5rem 1.25rem;
+    background:var(--accent);
+  }
+
+  .logo{
+    font-size:1.5rem;
+    font-weight:700;
+    letter-spacing:1px;
+    flex:1 1 auto;
+    margin:0;
+    cursor:default;
+    font-style: None;
+  }
+  .logo:hover{ cursor:pointer; transform:scale(1.02); transition: transform .15s ease; }
+
+  .buttons-panel{
+    display:flex;
+    gap:0.75rem;
+    align-items:center;
+    justify-content:center;
+    flex:2 1 auto;
+  }
+  .buttons{
+    background:transparent;
+    border:none;
+    padding:10px 14px;
+    border-radius:12px;
+    font-size:1rem;
+    font-weight:700;
+    cursor:pointer;
+    transition: color .12s ease, transform .12s ease;
+    transition: font-size 0.12s;
+  }
+  .buttons:hover{ color:blueviolet; transform:translateY(-2px);font-size:2rem; }
+
+  .right-side{
+    display:flex;
+    gap:0.6rem;
+    align-items:center;
+    justify-content:flex-end;
+    flex:1 1 auto;
+  }
+  .order-now, .account{
+    border-radius:16px;
+    padding:10px 14px;
+    font-weight:700;
+    border:none;
+    background:var(--dark);
+    color:white;
+    cursor:pointer;
+    transition: opacity .15s ease, transform .12s ease;
+  }
+  .order-now:hover, .account:hover{ opacity:.85; transform:translateY(-2px); }
+  .order-now:active, .account:active{ background:#05062b; }
+
+  /* BENTO GRID container */
+  .bento-wrap{
+    max-width: var(--max-width);
+    margin: 1.5rem auto;
+    padding: 0 1rem;
+  }
+
+  .bento-grid{
+    display:grid;
+    gap:var(--gap);
+    /* default desktop: 4 columns */
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 300px;
+    grid-template-areas:
+      "box-1 box-2 box-2 box-3"
+      "box-1 box-4 box-5 box-5";
+    align-items:stretch;
+    justify-items:stretch;
+  }
+
+  /* box common */
+  .box{
+    background:var(--accent);
+    border-radius:18px;
+    overflow:hidden; /* clip image round corners */
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    transform: scale(.98);
+    opacity: 0;
+    animation: popup .45s ease-out forwards;
+  }
+
+  /* stagger animation for nicer effect */
+  .box:nth-child(1){ animation-delay: .05s }
+  .box:nth-child(2){ animation-delay: .12s }
+  .box:nth-child(3){ animation-delay: .18s }
+  .box:nth-child(4){ animation-delay: .24s }
+  .box:nth-child(5){ animation-delay: .30s }
+
+  .box img{
+    width:100%;
+    height:100%;
+    display:block;
+    object-fit:cover; /* preserves aspect & fills box */
+  }
+
+  /* grid area assignments (using inline grid-area removed) */
+  .box.box-1{ grid-area: box-1; }
+  .box.box-2{ grid-area: box-2; }
+  .box.box-3{ grid-area: box-3; }
+  .box.box-4{ grid-area: box-4; }
+  .box.box-5{ grid-area: box-5; }
+
+  /* Responsive breakpoints */
+  /* Small laptops: 3 columns */
+  @media screen and (max-width: 992px){
+    .bento-grid{
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: 260px;
+      grid-template-areas:
+        "box-1 box-1 box-2"
+        "box-1 box-1 box-3"
+        "box-4 box-5 box-5";
+    }
+  }
+
+  /* Tablets: 2 columns */
+  @media screen and (max-width: 768px){
+    .bento-grid{
+      grid-template-columns: repeat(2, 1fr);
+      grid-auto-rows: 220px;
+      grid-template-areas:
+        "box-1 box-2"
+        "box-1 box-3"
+        "box-4 box-5";
+    }
+
+    .nav-bar{
+      padding:0.5rem;
+    }
+    .buttons-panel{ gap:0.4rem; }
+    .buttons{ padding:8px 10px; font-size:.95rem; }
+  }
+
+  /* Phones: 1 column stack */
+  @media screen and (max-width: 600px){
+    .bento-grid{
+      grid-template-columns: 1fr;
+      grid-auto-rows: 200px;
+      grid-template-areas:
+        "box-1"
+        "box-2"
+        "box-3"
+        "box-4"
+        "box-5";
+    }
+
+    .nav-bar{
+      flex-direction:column;
+      height:auto;
+      gap:.5rem;
+      align-items:stretch;
+      padding:0.6rem;
+    }
+    .buttons-panel{ order:2; justify-content:center; flex-wrap:wrap; }
+    .right-side{ order:3; justify-content:center; }
+    .logo{ order:1; text-align:center; }
+  }
+
+  /* Animation keyframes */
+  @keyframes popup {
+    from{ opacity:0; transform: scale(.95) translateY(6px); }
+    to{ opacity:1; transform: scale(1) translateY(0); }
+  }
+
+  /* Respect reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    .box{ animation:none; opacity:1; transform:none; }
+    .buttons, .order-now, .account, .logo{ transition:none; }
+  }
+
+  /* small helper */
+  .sr-only { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+
+    .grid
+    {
+        display: flex;
+        flex-wrap: wrap;
+        max-width:1200px;
+        width:100%;
+        margin: 0 auto;
+        gap:20px;
+    }
+    .boxe
+    {
+        display:flex;
+        width:375px;
+        border-radius: 20px;
+        padding:0px;
+        background-color:  rgb(238,237,145);
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .pic
+    {
+        width:100%;
+        object-fit:cover;
+        overflow:hidden;
+    }
+    .desc
+    {
+        display:flex;
+        align-items: flex-start;
+        text-align: center;
+        padding:5px;
+        font-family: Arial;
+        font-size:14px;
+        background-color: rgb(242, 240, 112);
+        gap:20px;
+    }
+    .Menu
+    {
+        text-align:center;
+        font-size: 36px;
+        font-family: Arial, Helvetica, sans-serif;
+        font-weight: bold;
+        background-color: rgb(243, 241, 129);
+        margin-bottom: 30px;
+    }
+    .pic:hover
+    {
+        cursor:pointer;
+    }
+    .buy
+    {
+        background-color: blueviolet;
+        color:white;
+        padding:5px;
+        border-radius: 10px;
+        box-shadow: 30 30 30  blueviolet;
+
+    }
+    .buy:hover
+    {
+        cursor:pointer;
+    }
+    .About-Us
+    {
+        display:flex;
+        width:auto;
+        height:auto;
+        background-color: beige;
+        justify-content: center;
+        align-items: center;
+        margin-left:150px;
+        margin-right: 150px;
+        margin-top: 50px;
+        margin-bottom: 50px;
+        border-radius: 30px;
+        overflow:auto;
+    }
+    .Queries
+    {
+        display:flex;
+        flex-direction:column;
+        height: auto;
+        gap:40px;
+        justify-content: center;
+        margin-left:150px;
+        margin-right:150px;
+        background-color: beige;
+        width:  auto;
+        padding:30px;
+        border-radius: 30px;
+        overflow:auto;
+    }
+</style>
+</head>
+<body>
+  <header class="nav-bar" role="banner">
+    <div class="logo"id="logo">~JAVA-CAFE~☕</div>
+
+    <nav class="buttons-panel" role="navigation" aria-label="main">
+      <a href="#Menu"><button class="buttons" type="button">Menu</button></a>
+      <a href="#About-Us"><button class="buttons" type="button">About-Us</button></a>
+      <a href="#Contact-Us"><button class="buttons" type="button">Contact-Us</button></a>
+    </nav>
+
+    <div class="right-side" aria-hidden="false">
+      <button class="order-now" type="button">ORDER-NOW</button>
+      <button class="account" type="button" id="SIGN-IN">SIGN-IN</button>
+    </div>
+  </header>
+
+  <main class="bento-wrap" role="main">
+    <section class="bento-grid" aria-label="featured">
+      <div class="box box-1">
+        <img src="pics/box1.jpg" alt="Item 1">
+      </div>
+      <div class="box box-2">
+        <img src="pics/box2.png" alt="Item 2">
+      </div>
+      <div class="box box-3">
+        <img src="pics/pic3.png" alt="Item 3">
+      </div>
+      <div class="box box-4">
+        <img src="pics/pic4.png" alt="Item 4">
+      </div>
+      <div class="box box-5">
+        <img src="pics/pic5.png" alt="Item 5">
+      </div>
+    </section>
+    
+  </main>
+  <br>
+  <br>
+  <br>
+  <div class="Menu" id ="Menu"><button class="buttons" type="button" style="font-size:36px;">Menu</button></div>
+
+     <div class="grid">
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img0.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Cardamom Tea
+                </div>
+                <div>
+                    Rs 50
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img01.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Rose Tea
+                </div>
+                <div>
+                    Rs 50
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img1.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    <Pista-Shake></Pista-Shake>
+                </div>
+                <div>
+                    Rs 90
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img2.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Black Coffee
+                </div>
+                <div>
+                    Rs 50
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img3.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Garam Masala Chai
+                </div>
+                <div>
+                    Rs 30
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img4.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Thin Crust, Pan tossed Margarita
+                </div>
+                <div>
+                    Rs 340
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img5.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                   Thin Crust, Pan tossed Tomato cheese  
+                </div>
+                <div>
+                    Rs 320
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img6.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Thin Crust, Pan tossed chicken cheese
+                </div>
+                <div>
+                    Rs 420
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img7.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Veg cheese Burger
+                </div>
+                <div>
+                    Rs 320
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img8.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Chicken Burger Meal
+                </div>
+                <div>
+                    Rs 340
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img9.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Chicken Hot Dog
+                </div>
+                <div>
+                   Rs 240 
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img10.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Chocolate Milkshake
+                </div>
+                <div>
+                    Rs 150
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img11.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Blueberry MilkShake
+                </div>
+                <div>
+                    Rs 175
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img12.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Mint-lime MilkShake
+                </div>
+                <div>
+                    Rs 175
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img13.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Strawberry MilkShake
+                </div>
+                <div>
+                    Rs 150
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img14.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Blueberry Donut
+                </div>
+                <div>
+                    Rs 140
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+                
+            </div>
+        </div>
+
+         <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img15.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Lime Cheese cake
+                </div>
+                <div>
+                    Rs 160
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="box">
+            <div class="pic">
+                <img style="width:100%;" src="pics/img16.png">
+            </div>
+            <div class="desc">
+                <div style="width:200px;">
+                    Strawberry Cheese cake
+                </div>
+                <div>
+                    Rs 160
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="buy">buy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br>
+    <br>
+    <br>
+    <div class="Menu" id ="About-Us"><button class="buttons" type="button" style="font-size:36px;">About Us</button></div>
+    <div class="About-Us">
+        <div >
+            <img style="width:300px;height:100%;object-fit: cover;" src="pics/aboutus.png">
+        </div>
+        <div style="margin-left: 10px;font-size: 18px;font-family: arial;font-weight: bold;" >
+            Welcome to Java Café, your cozy neighborhood spot for freshly brewed coffee, warm pastries, and friendly faces.
+We believe that a great cup of coffee can brighten anyone’s day, so we source quality beans, craft each drink with care, and create a space where everyone feels at home.
+
+Whether you’re here to study, relax, work, or meet with friends, we’re happy to have you.
+Sit back, sip, and enjoy your moment with us. ☕✨
+        </div>
+    </div>
+    <br>
+    <br>
+    <div class="Menu" id ="Contact-Us"><button class="buttons" type="button" style="font-size:36px;">Contact-Us</button></div>
+    <div>
+           <p style="background-color:transparent;font-size:34px;font-family: arial;display: inline-block;margin-left:150px;">Have any Queries?</p>
+           <form>
+             <div class="Queries">
+                <div>
+                    <label>Name: </label>
+                    <input style="width:450px;height: 30px;border-radius: 20px;" id="name" type="text">
+
+                </div>
+                <div>
+                    <label>Gmail: </label>
+                    <input style="width:450px;height: 30px;border-radius: 20px;" id="mail" type="text">
+                    
+                </div>
+                <div >
+                     <label>Query: </label>
+                     <input style="width:450px;height: 150px;border-radius: 20px;" id="query" type="text">
+                     
+                </div>
+                <div style="width: 100%;"><button class="buy" id="send">Send</button></div>
+             </div>
+           </form>
+           <br>
+           <br>
+           <footer style="width:100%;background-color: #05062b;height:175px;">
+            <div style="font-size: 14px;font-weight: bold;color:white; text-align: center;padding:50px;">JAVA-CAFE® Thanks for visiting! </div>
+            <div style="font-size: 14px;font-weight: bold;color:white; text-align: center;padding:15px;">Branches.Jayanagar.MG-road.Whitefield.Bannerghatta</div>
+           </footer>
+    </div>
+    <script src="script.js"></script>
+
+</body>
+</html>
